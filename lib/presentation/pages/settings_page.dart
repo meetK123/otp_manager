@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/digest_controller.dart';
+import '../widgets/settings_chips_card.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.controller});
@@ -88,9 +89,7 @@ class SettingsPage extends StatelessWidget {
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 title: const Text('Auto-clean expired OTPs'),
-                subtitle: const Text(
-                  'Dismiss OTP notifications after expiry',
-                ),
+                subtitle: const Text('Dismiss OTP notifications after expiry'),
                 value: settings.autoCleanExpiredOtp,
                 onChanged: (v) => controller.updateSettings(
                   settings.copyWith(autoCleanExpiredOtp: v),
@@ -102,9 +101,7 @@ class SettingsPage extends StatelessWidget {
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 title: const Text('Auto-clean promotional spam'),
-                subtitle: const Text(
-                  'Dismiss sales, coupons, and promo alerts',
-                ),
+                subtitle: const Text('Dismiss sales, coupons, and promo alerts'),
                 value: settings.autoCleanPromo,
                 onChanged: (v) => controller.updateSettings(
                   settings.copyWith(autoCleanPromo: v),
@@ -114,52 +111,32 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Card.filled(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.schedule_outlined, color: scheme.onSurfaceVariant),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'OTP Expiry Window',
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            'Auto-dismiss OTPs after ${settings.otpExpiryMinutes} minutes',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [3, 5, 10, 15, 30].map((mins) {
-                    return ChoiceChip(
-                      label: Text('${mins}m'),
-                      selected: settings.otpExpiryMinutes == mins,
-                      onSelected: (_) => controller.updateSettings(
-                        settings.copyWith(otpExpiryMinutes: mins),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
+        SettingsChipsCard<int>(
+          icon: Icons.schedule_outlined,
+          title: 'OTP Expiry Window',
+          subtitle: 'Auto-dismiss OTPs after ${settings.otpExpiryMinutes} minutes',
+          options: const [3, 5, 10, 15, 30],
+          selected: settings.otpExpiryMinutes,
+          labelBuilder: (m) => '${m}m',
+          onSelected: (m) => controller.updateSettings(
+            settings.copyWith(otpExpiryMinutes: m),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SettingsChipsCard<double>(
+          icon: Icons.text_fields_rounded,
+          title: 'Text Size',
+          subtitle: 'App text scale: ${(settings.textScale * 100).round()}%',
+          options: const [0.85, 1.0, 1.15, 1.3],
+          selected: settings.textScale,
+          labelBuilder: (s) => switch (s) {
+            0.85 => 'Small',
+            1.0 => 'Default',
+            1.15 => 'Large',
+            _ => 'XL',
+          },
+          onSelected: (s) => controller.updateSettings(
+            settings.copyWith(textScale: s),
           ),
         ),
         const SizedBox(height: 16),

@@ -7,6 +7,7 @@ class FilterSettings {
     this.digestHour = 20,
     this.digestMinute = 0,
     this.totalOtpsCopied = 0,
+    this.textScale = 1.0,
   });
 
   final bool autoCopyOtp;
@@ -16,6 +17,7 @@ class FilterSettings {
   final int digestHour;
   final int digestMinute;
   final int totalOtpsCopied;
+  final double textScale;
 
   FilterSettings copyWith({
     bool? autoCopyOtp,
@@ -25,6 +27,7 @@ class FilterSettings {
     int? digestHour,
     int? digestMinute,
     int? totalOtpsCopied,
+    double? textScale,
   }) {
     return FilterSettings(
       autoCopyOtp: autoCopyOtp ?? this.autoCopyOtp,
@@ -34,6 +37,7 @@ class FilterSettings {
       digestHour: digestHour ?? this.digestHour,
       digestMinute: digestMinute ?? this.digestMinute,
       totalOtpsCopied: totalOtpsCopied ?? this.totalOtpsCopied,
+      textScale: textScale ?? this.textScale,
     );
   }
 
@@ -44,6 +48,7 @@ class FilterSettings {
         'otpExpiryMinutes': otpExpiryMinutes,
         'digestHour': digestHour,
         'digestMinute': digestMinute,
+        'textScale': textScale,
       };
 
   factory FilterSettings.fromMap(Map<dynamic, dynamic> map) {
@@ -55,6 +60,7 @@ class FilterSettings {
       digestHour: (map['digestHour'] as num?)?.toInt() ?? 20,
       digestMinute: (map['digestMinute'] as num?)?.toInt() ?? 0,
       totalOtpsCopied: (map['totalOtpsCopied'] as num?)?.toInt() ?? 0,
+      textScale: ((map['textScale'] as num?)?.toDouble() ?? 1.0).clamp(0.8, 1.5),
     );
   }
 }

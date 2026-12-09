@@ -12,7 +12,8 @@ class SettingsStore(context: Context) {
         "otpExpiryMinutes" to prefs.getInt("otp_expiry_minutes", 3),
         "digestHour" to prefs.getInt("digest_hour", 20),
         "digestMinute" to prefs.getInt("digest_minute", 0),
-        "totalOtpsCopied" to prefs.getInt("total_otps_copied", 0)
+        "totalOtpsCopied" to prefs.getInt("total_otps_copied", 0),
+        "textScale" to prefs.getFloat("text_scale", 1.0f).toDouble()
     )
 
     fun update(map: Map<String, Any?>) {
@@ -23,6 +24,7 @@ class SettingsStore(context: Context) {
             (map["otpExpiryMinutes"] as? Number)?.let { putInt("otp_expiry_minutes", it.toInt()) }
             (map["digestHour"] as? Number)?.let { putInt("digest_hour", it.toInt()) }
             (map["digestMinute"] as? Number)?.let { putInt("digest_minute", it.toInt()) }
+            (map["textScale"] as? Number)?.let { putFloat("text_scale", it.toFloat()) }
         }.apply()
     }
 
