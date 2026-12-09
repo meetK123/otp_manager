@@ -22,26 +22,25 @@ class OtpManagerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final scale = controller.settings.textScale;
-        return MaterialApp(
-          title: 'Digest & OTP Cleaner',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          themeMode: ThemeMode.system,
-          builder: (context, child) {
-            final mq = MediaQuery.of(context);
-            return MediaQuery(
-              data: mq.copyWith(textScaler: TextScaler.linear(scale)),
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
-          home: HomeShell(controller: controller),
+    return MaterialApp(
+      title: 'Digest & OTP Cleaner',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: mq.textScaler.clamp(
+              minScaleFactor: 0.85,
+              maxScaleFactor: 0.95,
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
         );
       },
+      home: HomeShell(controller: controller),
     );
   }
 }

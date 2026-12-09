@@ -122,23 +122,6 @@ class SettingsPage extends StatelessWidget {
             settings.copyWith(otpExpiryMinutes: m),
           ),
         ),
-        const SizedBox(height: 12),
-        SettingsChipsCard<double>(
-          icon: Icons.text_fields_rounded,
-          title: 'Text Size',
-          subtitle: 'App text scale: ${(settings.textScale * 100).round()}%',
-          options: const [0.85, 1.0, 1.15, 1.3],
-          selected: settings.textScale,
-          labelBuilder: (s) => switch (s) {
-            0.85 => 'Small',
-            1.0 => 'Default',
-            1.15 => 'Large',
-            _ => 'XL',
-          },
-          onSelected: (s) => controller.updateSettings(
-            settings.copyWith(textScale: s),
-          ),
-        ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: () async {
