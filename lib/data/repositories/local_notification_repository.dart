@@ -1,3 +1,4 @@
+import '../../domain/entities/app_rule.dart';
 import '../../domain/entities/filter_settings.dart';
 import '../../domain/entities/notification_item.dart';
 import '../../domain/repositories/notification_repository.dart';
@@ -39,7 +40,12 @@ class LocalNotificationRepository implements NotificationRepository {
   }
 
   @override
-  Future<void> copyToClipboard(String text) => _source.copyToClipboard(text);
+  Future<void> copyToClipboard(String text, {bool isOtp = false}) =>
+      _source.copyToClipboard(text, isOtp: isOtp);
+
+  @override
+  Future<void> dismissNotification(String key) =>
+      _source.dismissNotification(key);
 
   @override
   Future<void> markRead(int id) => _source.markRead(id);
@@ -70,4 +76,14 @@ class LocalNotificationRepository implements NotificationRepository {
     final map = await _source.updateSettings(settings.toMap());
     return FilterSettings.fromMap(map);
   }
+
+  @override
+  Future<List<InstalledAppInfo>> getInstalledApps() async {
+    final list = await _source.getInstalledApps();
+    return list.map(InstalledAppInfo.fromMap).toList();
+  }
+
+  @override
+  Future<void> setAppRule(String packageName, AppRuleMode rule) =>
+      _source.setAppRule(packageName, rule.name);
 }

@@ -6,12 +6,12 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 class NotificationDatabaseHelper(context: Context) :
-    SQLiteOpenHelper(context, "otp_manager.db", null, 1) {
+    SQLiteOpenHelper(context, "otp_manager.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """
-            CREATE TABLE notifications (
+            CREATE TABLE IF NOT EXISTS notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 notif_key TEXT,
                 package_name TEXT NOT NULL,
@@ -28,11 +28,53 @@ class NotificationDatabaseHelper(context: Context) :
             )
             """.trimIndent()
         )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS app_rules (
+                package_name TEXT PRIMARY KEY,
+                rule TEXT NOT NULL,
+                updated_at_ms INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS notifications")
         onCreate(db)
+    }
+
+    fun setAppRule(packageName: String, rule: String) {
+        val values = ContentValues().apply {
+            put("package_name", packageName)
+            put("rule", rule)
+            put("updated_at_ms", System.currentTimeMillis())
+        }
+        writableDatabase.insertWithOnConflict(
+            "app_rules",
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    fun getAppRule(packageName: String): String {
+        readableDatabase.rawQuery(
+            "SELECT rule FROM app_rules WHERE package_name = ?",
+            arrayOf(packageName)
+        ).use {
+            if (it.moveToFirst()) return it.getString(0)
+        }
+        return "normal"
+    }
+
+    fun getAllAppRules(): Map<String, String> {
+        val map = mutableMapOf<String, String>()
+        readableDatabase.rawQuery("SELECT package_name, rule FROM app_rules", null).use {
+            while (it.moveToNext()) {
+                map[it.getString(0)] = it.getString(1)
+            }
+        }
+        return map
     }
 
     fun insertNotification(
@@ -66,14 +108,17 @@ class NotificationDatabaseHelper(context: Context) :
         return mapOf(
             "id" to id,
             "notifKey" to notifKey,
+            "notificationKey" to notifKey,
             "packageName" to packageName,
             "appName" to appName,
             "title" to title,
             "body" to body,
+            "text" to body,
             "category" to category,
             "extractedCode" to extractedCode,
             "carrierName" to carrierName,
             "timestampMs" to timestampMs,
+            "timestamp" to timestampMs,
             "expiresAtMs" to expiresAtMs,
             "isRead" to false,
             "isCleaned" to isCleaned
@@ -89,18 +134,24 @@ class NotificationDatabaseHelper(context: Context) :
         cursor.use {
             while (it.moveToNext()) {
                 val expiresIdx = it.getColumnIndexOrThrow("expires_at_ms")
+                val body = it.getString(it.getColumnIndexOrThrow("body"))
+                val ts = it.getLong(it.getColumnIndexOrThrow("timestamp_ms"))
+                val key = it.getString(it.getColumnIndexOrThrow("notif_key"))
                 list.add(
                     mapOf(
                         "id" to it.getLong(it.getColumnIndexOrThrow("id")),
-                        "notifKey" to it.getString(it.getColumnIndexOrThrow("notif_key")),
+                        "notifKey" to key,
+                        "notificationKey" to key,
                         "packageName" to it.getString(it.getColumnIndexOrThrow("package_name")),
                         "appName" to it.getString(it.getColumnIndexOrThrow("app_name")),
                         "title" to it.getString(it.getColumnIndexOrThrow("title")),
-                        "body" to it.getString(it.getColumnIndexOrThrow("body")),
+                        "body" to body,
+                        "text" to body,
                         "category" to it.getString(it.getColumnIndexOrThrow("category")),
                         "extractedCode" to it.getString(it.getColumnIndexOrThrow("extracted_code")),
                         "carrierName" to it.getString(it.getColumnIndexOrThrow("carrier_name")),
-                        "timestampMs" to it.getLong(it.getColumnIndexOrThrow("timestamp_ms")),
+                        "timestampMs" to ts,
+                        "timestamp" to ts,
                         "expiresAtMs" to if (it.isNull(expiresIdx)) null else it.getLong(expiresIdx),
                         "isRead" to (it.getInt(it.getColumnIndexOrThrow("is_read")) == 1),
                         "isCleaned" to (it.getInt(it.getColumnIndexOrThrow("is_cleaned")) == 1)

@@ -3,9 +3,10 @@ class FilterSettings {
     this.autoCopyOtp = true,
     this.autoCleanExpiredOtp = true,
     this.autoCleanPromo = true,
-    this.otpExpiryMinutes = 10,
+    this.otpExpiryMinutes = 3,
     this.digestHour = 20,
     this.digestMinute = 0,
+    this.totalOtpsCopied = 0,
   });
 
   final bool autoCopyOtp;
@@ -14,6 +15,7 @@ class FilterSettings {
   final int otpExpiryMinutes;
   final int digestHour;
   final int digestMinute;
+  final int totalOtpsCopied;
 
   FilterSettings copyWith({
     bool? autoCopyOtp,
@@ -22,6 +24,7 @@ class FilterSettings {
     int? otpExpiryMinutes,
     int? digestHour,
     int? digestMinute,
+    int? totalOtpsCopied,
   }) {
     return FilterSettings(
       autoCopyOtp: autoCopyOtp ?? this.autoCopyOtp,
@@ -30,6 +33,7 @@ class FilterSettings {
       otpExpiryMinutes: otpExpiryMinutes ?? this.otpExpiryMinutes,
       digestHour: digestHour ?? this.digestHour,
       digestMinute: digestMinute ?? this.digestMinute,
+      totalOtpsCopied: totalOtpsCopied ?? this.totalOtpsCopied,
     );
   }
 
@@ -47,9 +51,10 @@ class FilterSettings {
       autoCopyOtp: (map['autoCopyOtp'] as bool?) ?? true,
       autoCleanExpiredOtp: (map['autoCleanExpiredOtp'] as bool?) ?? true,
       autoCleanPromo: (map['autoCleanPromo'] as bool?) ?? true,
-      otpExpiryMinutes: (map['otpExpiryMinutes'] as num?)?.toInt() ?? 10,
+      otpExpiryMinutes: (map['otpExpiryMinutes'] as num?)?.toInt() ?? 3,
       digestHour: (map['digestHour'] as num?)?.toInt() ?? 20,
       digestMinute: (map['digestMinute'] as num?)?.toInt() ?? 0,
+      totalOtpsCopied: (map['totalOtpsCopied'] as num?)?.toInt() ?? 0,
     );
   }
 }

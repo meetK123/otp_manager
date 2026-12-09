@@ -157,6 +157,7 @@ class _CategoryChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (bg, fg) = switch (category) {
       NotificationCategory.otp => (scheme.primaryContainer, scheme.onPrimaryContainer),
+      NotificationCategory.finance => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
       NotificationCategory.delivery => (scheme.secondaryContainer, scheme.onSecondaryContainer),
       NotificationCategory.promo => (scheme.errorContainer, scheme.onErrorContainer),
       NotificationCategory.important => (scheme.tertiaryContainer, scheme.onTertiaryContainer),

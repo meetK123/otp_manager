@@ -1,5 +1,6 @@
 enum NotificationCategory {
   otp,
+  finance,
   delivery,
   important,
   promo,
@@ -16,6 +17,8 @@ enum NotificationCategory {
     switch (this) {
       case NotificationCategory.otp:
         return 'OTP';
+      case NotificationCategory.finance:
+        return 'Finance';
       case NotificationCategory.delivery:
         return 'Delivery';
       case NotificationCategory.important:

@@ -19,13 +19,11 @@ class AndroidNotificationSource {
         .map((event) => event as Map<dynamic, dynamic>);
   }
 
-  Future<bool> isListenerEnabled() async {
-    return await _method.invokeMethod<bool>('isListenerEnabled') ?? false;
-  }
+  Future<bool> isListenerEnabled() async =>
+      await _method.invokeMethod<bool>('isListenerEnabled') ?? false;
 
-  Future<void> openListenerSettings() async {
-    await _method.invokeMethod<void>('openListenerSettings');
-  }
+  Future<void> openListenerSettings() async =>
+      _method.invokeMethod<void>('openListenerSettings');
 
   Future<List<Map<dynamic, dynamic>>> getNotifications() async {
     final result = await _method.invokeListMethod<dynamic>('getNotifications');
@@ -50,33 +48,32 @@ class AndroidNotificationSource {
     return res ?? <dynamic, dynamic>{};
   }
 
-  Future<void> copyToClipboard(String text) async {
-    await _method.invokeMethod<void>('copyToClipboard', {'text': text});
+  Future<void> copyToClipboard(String text, {bool isOtp = false}) async {
+    await _method.invokeMethod<void>(
+      'copyToClipboard',
+      {'text': text, 'isOtp': isOtp},
+    );
   }
 
-  Future<void> markRead(int id) async {
-    await _method.invokeMethod<void>('markRead', {'id': id});
-  }
+  Future<void> dismissNotification(String key) async =>
+      _method.invokeMethod<void>('dismissNotification', {'key': key});
 
-  Future<void> cleanNotification(int id) async {
-    await _method.invokeMethod<void>('cleanNotification', {'id': id});
-  }
+  Future<void> markRead(int id) async =>
+      _method.invokeMethod<void>('markRead', {'id': id});
 
-  Future<int> cleanExpiredOtps() async {
-    return await _method.invokeMethod<int>('cleanExpiredOtps') ?? 0;
-  }
+  Future<void> cleanNotification(int id) async =>
+      _method.invokeMethod<void>('cleanNotification', {'id': id});
 
-  Future<int> cleanAllPromos() async {
-    return await _method.invokeMethod<int>('cleanAllPromos') ?? 0;
-  }
+  Future<int> cleanExpiredOtps() async =>
+      await _method.invokeMethod<int>('cleanExpiredOtps') ?? 0;
 
-  Future<void> deleteNotification(int id) async {
-    await _method.invokeMethod<void>('deleteNotification', {'id': id});
-  }
+  Future<int> cleanAllPromos() async =>
+      await _method.invokeMethod<int>('cleanAllPromos') ?? 0;
 
-  Future<void> clearAll() async {
-    await _method.invokeMethod<void>('clearAll');
-  }
+  Future<void> deleteNotification(int id) async =>
+      _method.invokeMethod<void>('deleteNotification', {'id': id});
+
+  Future<void> clearAll() async => _method.invokeMethod<void>('clearAll');
 
   Future<Map<dynamic, dynamic>> getSettings() async {
     final res = await _method.invokeMethod<Map<dynamic, dynamic>>('getSettings');
@@ -89,5 +86,18 @@ class AndroidNotificationSource {
       map,
     );
     return res ?? <dynamic, dynamic>{};
+  }
+
+  Future<List<Map<dynamic, dynamic>>> getInstalledApps() async {
+    final res = await _method.invokeListMethod<dynamic>('getInstalledApps');
+    if (res == null) return const [];
+    return res.whereType<Map<dynamic, dynamic>>().toList();
+  }
+
+  Future<void> setAppRule(String packageName, String rule) async {
+    await _method.invokeMethod<void>(
+      'setAppRule',
+      {'packageName': packageName, 'rule': rule},
+    );
   }
 }

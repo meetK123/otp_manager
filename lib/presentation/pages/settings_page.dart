@@ -85,6 +85,7 @@ class SettingsPage extends StatelessWidget {
               value: settings.otpExpiryMinutes,
               underline: const SizedBox.shrink(),
               items: const [
+                DropdownMenuItem(value: 3, child: Text('3 min')),
                 DropdownMenuItem(value: 5, child: Text('5 min')),
                 DropdownMenuItem(value: 10, child: Text('10 min')),
                 DropdownMenuItem(value: 15, child: Text('15 min')),

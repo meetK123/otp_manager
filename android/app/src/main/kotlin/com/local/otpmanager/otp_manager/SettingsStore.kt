@@ -9,9 +9,10 @@ class SettingsStore(context: Context) {
         "autoCopyOtp" to prefs.getBoolean("auto_copy_otp", true),
         "autoCleanExpiredOtp" to prefs.getBoolean("auto_clean_expired_otp", true),
         "autoCleanPromo" to prefs.getBoolean("auto_clean_promo", true),
-        "otpExpiryMinutes" to prefs.getInt("otp_expiry_minutes", 10),
+        "otpExpiryMinutes" to prefs.getInt("otp_expiry_minutes", 3),
         "digestHour" to prefs.getInt("digest_hour", 20),
-        "digestMinute" to prefs.getInt("digest_minute", 0)
+        "digestMinute" to prefs.getInt("digest_minute", 0),
+        "totalOtpsCopied" to prefs.getInt("total_otps_copied", 0)
     )
 
     fun update(map: Map<String, Any?>) {
@@ -25,7 +26,13 @@ class SettingsStore(context: Context) {
         }.apply()
     }
 
+    fun incrementOtpsCopied() {
+        val current = prefs.getInt("total_otps_copied", 0)
+        prefs.edit().putInt("total_otps_copied", current + 1).apply()
+    }
+
     fun isAutoCopyOtp(): Boolean = prefs.getBoolean("auto_copy_otp", true)
+    fun isAutoCleanExpiredOtp(): Boolean = prefs.getBoolean("auto_clean_expired_otp", true)
     fun isAutoCleanPromo(): Boolean = prefs.getBoolean("auto_clean_promo", true)
-    fun otpExpiryMinutes(): Int = prefs.getInt("otp_expiry_minutes", 10)
+    fun otpExpiryMinutes(): Int = prefs.getInt("otp_expiry_minutes", 3)
 }

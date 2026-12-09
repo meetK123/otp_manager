@@ -1,3 +1,4 @@
+import '../entities/app_rule.dart';
 import '../entities/filter_settings.dart';
 import '../entities/notification_item.dart';
 
@@ -12,7 +13,8 @@ abstract class NotificationRepository {
     required String title,
     required String body,
   });
-  Future<void> copyToClipboard(String text);
+  Future<void> copyToClipboard(String text, {bool isOtp = false});
+  Future<void> dismissNotification(String key);
   Future<void> markRead(int id);
   Future<void> cleanNotification(int id);
   Future<int> cleanExpiredOtps();
@@ -21,4 +23,6 @@ abstract class NotificationRepository {
   Future<void> clearAll();
   Future<FilterSettings> getSettings();
   Future<FilterSettings> updateSettings(FilterSettings settings);
+  Future<List<InstalledAppInfo>> getInstalledApps();
+  Future<void> setAppRule(String packageName, AppRuleMode rule);
 }

@@ -30,10 +30,13 @@ class NotificationClassifier {
     'in transit', 'tracking', 'awb', 'parcel', 'courier', 'order #', 'package',
   ];
 
-  static const _importantKeywords = [
+  static const _financeKeywords = [
     'debited', 'credited', 'spent', 'transaction', 'payment', 'statement',
-    'due', 'alert', 'security', 'login', 'appointment', 'reminder', 'flight',
-    'ticket', 'bank', 'upi',
+    'due', 'bank', 'upi', 'a/c', 'acct', 'balance', 'withdrawn', 'paid',
+  ];
+
+  static const _importantKeywords = [
+    'alert', 'security', 'login', 'appointment', 'reminder', 'flight', 'ticket',
   ];
 
   static const _carriers = [
@@ -42,6 +45,10 @@ class NotificationClassifier {
   ];
 
   static final _otpRegex = RegExp(r'\b(\d{4,8})\b');
+  static final _currencyRegex = RegExp(
+    r'((?:₹|Rs\.?|INR|\$|USD)\s*[\d,]+(?:\.\d{1,2})?)',
+    caseSensitive: false,
+  );
   static final _trackingRegexes = [
     RegExp(
       r'(?:awb|tracking(?:\s*(?:id|no|number|#))?)[:\s#-]*([A-Z0-9-]{8,24})',
@@ -79,6 +86,14 @@ class NotificationClassifier {
         category: NotificationCategory.delivery,
         extractedCode: tracking,
         carrierName: carrier,
+      );
+    }
+
+    final amount = _currencyRegex.firstMatch(combined)?.group(1)?.trim();
+    if (amount != null || _financeKeywords.any(lower.contains)) {
+      return ClassificationOutput(
+        category: NotificationCategory.finance,
+        extractedCode: amount,
       );
     }
 

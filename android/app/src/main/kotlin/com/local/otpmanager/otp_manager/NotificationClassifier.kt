@@ -24,10 +24,13 @@ object NotificationClassifier {
         "in transit", "tracking", "awb", "parcel", "courier", "order #", "package"
     )
 
-    private val importantKeywords = listOf(
+    private val financeKeywords = listOf(
         "debited", "credited", "spent", "transaction", "payment", "statement",
-        "due", "alert", "security", "login", "appointment", "reminder", "flight",
-        "ticket", "bank", "upi"
+        "due", "bank", "upi", "a/c", "acct", "balance", "withdrawn", "paid"
+    )
+
+    private val importantKeywords = listOf(
+        "alert", "security", "login", "appointment", "reminder", "flight", "ticket"
     )
 
     private val carriers = listOf(
@@ -36,6 +39,10 @@ object NotificationClassifier {
     )
 
     private val otpCodeRegex = Regex("""\b(\d{4,8})\b""")
+    private val currencyRegex = Regex(
+        """((?:₹|Rs\.?|INR|\$|USD)\s*[\d,]+(?:\.\d{1,2})?)""",
+        RegexOption.IGNORE_CASE
+    )
     private val trackingRegexes = listOf(
         Regex("""(?:awb|tracking(?:\s*(?:id|no|number|#))?)[:\s#-]*([A-Z0-9-]{8,24})""", RegexOption.IGNORE_CASE),
         Regex("""\b(1Z[A-Z0-9]{16})\b"""),
@@ -58,6 +65,11 @@ object NotificationClassifier {
             val tracking = extractTracking(combined)
             val carrier = carriers.firstOrNull { lower.contains(it.lowercase()) }
             return ClassificationResult("delivery", tracking, carrier)
+        }
+
+        val amount = currencyRegex.find(combined)?.groupValues?.getOrNull(1)?.trim()
+        if (amount != null || financeKeywords.any { lower.contains(it) }) {
+            return ClassificationResult("finance", amount, null)
         }
 
         if (promoKeywords.any { lower.contains(it) }) {

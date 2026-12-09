@@ -55,20 +55,22 @@ class DigestNotificationListener : NotificationListenerService() {
         if (title.isEmpty() && body.isEmpty()) return
 
         val appName = resolveAppName(sbn.packageName)
+        val appRule = db.getAppRule(sbn.packageName)
         val result = NotificationClassifier.classify(appName, title, body)
         val now = System.currentTimeMillis()
-        val expiresAt = if (result.category == "otp") {
-            now + settings.otpExpiryMinutes() * 60_000L
-        } else {
-            null
-        }
+        val expiryMs = settings.otpExpiryMinutes() * 60_000L
+        val expiresAt = if (result.category == "otp") now + expiryMs else null
 
         if (result.category == "otp" && result.extractedCode != null && settings.isAutoCopyOtp()) {
+            settings.incrementOtpsCopied()
             mainHandler.post { copyToClipboard(applicationContext, result.extractedCode) }
         }
 
-        val shouldClean = result.category == "promo" && settings.isAutoCleanPromo()
-        if (shouldClean) {
+        val isAutoCleanRule = appRule == "autoclean"
+        val isAutoCleanPromo = result.category == "promo" && settings.isAutoCleanPromo() && appRule != "normal"
+        val shouldCleanNow = isAutoCleanRule || isAutoCleanPromo
+
+        if (shouldCleanNow) {
             try {
                 cancelNotification(sbn.key)
             } catch (_: Exception) {
@@ -86,8 +88,19 @@ class DigestNotificationListener : NotificationListenerService() {
             carrierName = result.carrierName,
             timestampMs = now,
             expiresAtMs = expiresAt,
-            isCleaned = shouldClean
+            isCleaned = shouldCleanNow
         )
+
+        if (!shouldCleanNow && result.category == "otp" && settings.isAutoCleanExpiredOtp()) {
+            val insertedId = (item["id"] as? Number)?.toLong() ?: -1L
+            mainHandler.postDelayed({
+                try {
+                    cancelNotification(sbn.key)
+                } catch (_: Exception) {
+                }
+                if (insertedId >= 0) db.markAsCleaned(insertedId)
+            }, expiryMs)
+        }
 
         mainHandler.post { eventSink?.success(item) }
     }

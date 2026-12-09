@@ -4,6 +4,7 @@ class DailyDigest {
   const DailyDigest({
     required this.importantItems,
     required this.deliveryItems,
+    required this.financeItems,
     required this.activeOtpCount,
     required this.expiredOtpCleanedCount,
     required this.promoCleanedCount,
@@ -13,6 +14,7 @@ class DailyDigest {
 
   final List<NotificationItem> importantItems;
   final List<NotificationItem> deliveryItems;
+  final List<NotificationItem> financeItems;
   final int activeOtpCount;
   final int expiredOtpCleanedCount;
   final int promoCleanedCount;
@@ -24,6 +26,9 @@ class DailyDigest {
     final todayItems =
         items.where((i) => !i.timestamp.isBefore(startOfDay)).toList();
 
+    final finance = todayItems
+        .where((i) => i.category == NotificationCategory.finance)
+        .toList();
     final important = todayItems
         .where((i) =>
             i.category == NotificationCategory.important ||
@@ -49,13 +54,14 @@ class DailyDigest {
         .length;
 
     final grouped = <String, List<NotificationItem>>{};
-    for (final item in [...important, ...deliveries]) {
+    for (final item in [...finance, ...important, ...deliveries]) {
       grouped.putIfAbsent(item.appName, () => []).add(item);
     }
 
     return DailyDigest(
       importantItems: important,
       deliveryItems: deliveries,
+      financeItems: finance,
       activeOtpCount: activeOtps,
       expiredOtpCleanedCount: cleanedOtps,
       promoCleanedCount: promoCleaned,

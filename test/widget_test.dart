@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otp_manager/domain/entities/app_rule.dart';
 import 'package:otp_manager/domain/entities/daily_digest.dart';
 import 'package:otp_manager/domain/entities/filter_settings.dart';
 import 'package:otp_manager/domain/entities/notification_item.dart';
@@ -34,7 +35,9 @@ class _FakeRepo implements NotificationRepository {
         timestamp: DateTime.now(),
       );
   @override
-  Future<void> copyToClipboard(String text) async {}
+  Future<void> copyToClipboard(String text, {bool isOtp = false}) async {}
+  @override
+  Future<void> dismissNotification(String key) async {}
   @override
   Future<void> markRead(int id) async {}
   @override
@@ -51,14 +54,18 @@ class _FakeRepo implements NotificationRepository {
   Future<FilterSettings> getSettings() async => const FilterSettings();
   @override
   Future<FilterSettings> updateSettings(FilterSettings s) async => s;
+  @override
+  Future<List<InstalledAppInfo>> getInstalledApps() async => const [];
+  @override
+  Future<void> setAppRule(String packageName, AppRuleMode rule) async {}
 }
 
 void main() {
-  test('NotificationClassifier detects OTP, delivery, promo, and important', () {
+  test('NotificationClassifier detects OTP, delivery, finance, promo', () {
     final otp = NotificationClassifier.classify(
       appName: 'HDFC Bank',
       title: 'Verification OTP',
-      body: 'Your OTP is 482910. Valid for 10 mins.',
+      body: 'Your OTP is 482910. Valid for 3 mins.',
     );
     expect(otp.category, NotificationCategory.otp);
     expect(otp.extractedCode, '482910');
@@ -72,19 +79,28 @@ void main() {
     expect(delivery.extractedCode, 'TBA994812004123');
     expect(delivery.carrierName, 'Amazon');
 
+    final financeInr = NotificationClassifier.classify(
+      appName: 'ICICI',
+      title: 'UPI Payment',
+      body: 'Rs. 450.00 debited from your account via UPI.',
+    );
+    expect(financeInr.category, NotificationCategory.finance);
+    expect(financeInr.extractedCode, 'Rs. 450.00');
+
+    final financeUsd = NotificationClassifier.classify(
+      appName: 'Chase',
+      title: 'Card Charged',
+      body: 'You spent \$29.99 at Store.',
+    );
+    expect(financeUsd.category, NotificationCategory.finance);
+    expect(financeUsd.extractedCode, '\$29.99');
+
     final promo = NotificationClassifier.classify(
       appName: 'MegaShop',
       title: 'FLASH SALE 70% OFF',
       body: 'Limited time coupon! Shop now.',
     );
     expect(promo.category, NotificationCategory.promo);
-
-    final important = NotificationClassifier.classify(
-      appName: 'ICICI',
-      title: 'UPI Payment',
-      body: 'Rs 450 debited from your account.',
-    );
-    expect(important.category, NotificationCategory.important);
   });
 
   test('DailyDigest summarizes today notifications', () {
@@ -99,7 +115,7 @@ void main() {
         category: NotificationCategory.otp,
         extractedCode: '123456',
         timestamp: now,
-        expiresAt: now.add(const Duration(minutes: 5)),
+        expiresAt: now.add(const Duration(minutes: 3)),
       ),
       NotificationItem(
         id: 2,
@@ -117,18 +133,26 @@ void main() {
     expect(digest.promoCleanedCount, 1);
   });
 
-  testWidgets('App renders Material 3 NavigationBar', (tester) async {
+  testWidgets('Home dashboard shows badge, filter chips, and NavigationBar', (
+    tester,
+  ) async {
     final controller = DigestController(_FakeRepo());
     await controller.init();
     await tester.pumpWidget(OtpManagerApp(controller: controller));
     await tester.pumpAndSettle();
 
+    expect(
+      find.text('Offline Verified: No Internet Permission'),
+      findsOneWidget,
+    );
+    expect(find.byType(FilterChip), findsNWidgets(5));
+
     final navBar = find.byType(NavigationBar);
     expect(navBar, findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Digest')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('OTPs')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Deliveries')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Settings')), findsOneWidget);
+    expect(
+      find.descendant(of: navBar, matching: find.text('Apps')),
+      findsOneWidget,
+    );
 
     controller.dispose();
   });

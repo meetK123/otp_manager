@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/digest_controller.dart';
 import '../widgets/permission_banner.dart';
 import '../widgets/simulate_sheet.dart';
+import 'app_rules_page.dart';
 import 'deliveries_page.dart';
 import 'digest_page.dart';
 import 'otp_vault_page.dart';
@@ -70,6 +71,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         final pages = [
           DigestPage(controller: widget.controller),
           OtpVaultPage(controller: widget.controller),
+          AppRulesPage(controller: widget.controller),
           DeliveriesPage(controller: widget.controller),
           SettingsPage(controller: widget.controller),
         ];
@@ -114,6 +116,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 icon: Icon(Icons.password_outlined),
                 selectedIcon: Icon(Icons.password),
                 label: 'OTPs',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.apps_outlined),
+                selectedIcon: Icon(Icons.apps),
+                label: 'Apps',
               ),
               NavigationDestination(
                 icon: Icon(Icons.local_shipping_outlined),
