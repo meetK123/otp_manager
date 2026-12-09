@@ -133,7 +133,7 @@ void main() {
     expect(digest.promoCleanedCount, 1);
   });
 
-  testWidgets('Home dashboard shows badge, filter chips, and NavigationBar', (
+  testWidgets('Home dashboard shows filter chips and NavigationBar', (
     tester,
   ) async {
     final controller = DigestController(_FakeRepo());
@@ -141,10 +141,6 @@ void main() {
     await tester.pumpWidget(OtpManagerApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Offline Verified: No Internet Permission'),
-      findsOneWidget,
-    );
     expect(find.byType(FilterChip), findsNWidgets(5));
 
     final navBar = find.byType(NavigationBar);

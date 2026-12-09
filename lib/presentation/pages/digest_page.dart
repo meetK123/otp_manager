@@ -5,7 +5,6 @@ import '../controllers/digest_controller.dart';
 import '../widgets/digest_summary_card.dart';
 import '../widgets/latest_otp_card.dart';
 import '../widgets/notification_card.dart';
-import '../widgets/offline_badge.dart';
 
 class DigestPage extends StatelessWidget {
   const DigestPage({super.key, required this.controller});
@@ -22,9 +21,8 @@ class DigestPage extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: controller.refreshAll,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 88),
+        padding: const EdgeInsets.only(top: 6, bottom: 88),
         children: [
-          const OfflinePrivacyBadge(),
           DigestSummaryCard(
             digest: digest,
             totalOtpsCopied: controller.settings.totalOtpsCopied,
