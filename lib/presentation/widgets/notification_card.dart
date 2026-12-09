@@ -117,12 +117,6 @@ class NotificationCard extends StatelessWidget {
                       icon: const Icon(Icons.copy_rounded, size: 18),
                       tooltip: 'Copy',
                     ),
-                  if (onClean != null && !item.isCleaned)
-                    IconButton(
-                      onPressed: onClean,
-                      icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-                      tooltip: 'Clean',
-                    ),
                   if (onDelete != null)
                     IconButton(
                       onPressed: onDelete,
@@ -131,23 +125,16 @@ class NotificationCard extends StatelessWidget {
                     ),
                 ],
               ),
-            ] else if (onClean != null || onDelete != null) ...[
+            ] else if (onDelete != null) ...[
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  if (onClean != null && !item.isCleaned)
-                    TextButton.icon(
-                      onPressed: onClean,
-                      icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-                      label: const Text('Clean'),
-                    ),
-                  if (onDelete != null)
-                    IconButton(
-                      onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline, size: 20),
-                      tooltip: 'Remove',
-                    ),
+                  IconButton(
+                    onPressed: onDelete,
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    tooltip: 'Delete',
+                  ),
                 ],
               ),
             ],
