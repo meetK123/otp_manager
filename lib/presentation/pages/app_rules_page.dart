@@ -20,7 +20,11 @@ class _AppRulesPageState extends State<AppRulesPage> {
   void initState() {
     super.initState();
     if (widget.controller.installedApps.isEmpty) {
-      widget.controller.loadInstalledApps();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          widget.controller.loadInstalledApps();
+        }
+      });
     }
   }
 
