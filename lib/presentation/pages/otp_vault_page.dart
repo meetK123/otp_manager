@@ -12,8 +12,7 @@ class OtpVaultPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final otps = controller.otpItems;
     final now = controller.now;
-    final expiredCount =
-        otps.where((i) => !i.isCleaned && i.isExpiredAt(now)).length;
+    final expired = otps.where((i) => i.isExpiredAt(now)).toList();
 
     return Column(
       children: [
@@ -29,20 +28,25 @@ class OtpVaultPage extends StatelessWidget {
               ),
               const Spacer(),
               FilledButton.tonalIcon(
-                onPressed: expiredCount == 0
+                onPressed: expired.isEmpty
                     ? null
                     : () async {
-                        final count = await controller.cleanExpiredOtps();
+                        await controller.cleanExpiredOtps();
+                        for (final item in expired) {
+                          await controller.deleteItem(item.id);
+                        }
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Cleaned $count expired OTP(s)'),
+                              content: Text(
+                                'Cleared ${expired.length} expired OTP(s)',
+                              ),
                             ),
                           );
                         }
                       },
-                icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-                label: Text('Clean Expired ($expiredCount)'),
+                icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+                label: Text('Clear Expired (${expired.length})'),
               ),
             ],
           ),
@@ -66,7 +70,10 @@ class OtpVaultPage extends StatelessWidget {
                       onCopy: item.extractedCode == null
                           ? null
                           : () {
-                              controller.copyCode(item.extractedCode!);
+                              controller.copyCode(
+                                item.extractedCode!,
+                                isOtp: true,
+                              );
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
@@ -75,6 +82,7 @@ class OtpVaultPage extends StatelessWidget {
                                 ),
                               );
                             },
+                      onClean: () => controller.cleanItem(item.id),
                       onDelete: () => controller.deleteItem(item.id),
                     );
                   },
