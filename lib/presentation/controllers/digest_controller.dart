@@ -178,6 +178,7 @@ class DigestController extends ChangeNotifier {
   Future<void> clearAll() async {
     await _repo.clearAll();
     _items = [];
+    _settings = _settings.copyWith(totalOtpsCopied: 0);
     notifyListeners();
   }
 

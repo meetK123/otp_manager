@@ -95,6 +95,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "clearAll" -> {
                         db.clearAll()
+                        settings.resetOtpsCopied()
                         result.success(true)
                     }
                     "getSettings" -> result.success(settings.getAll())

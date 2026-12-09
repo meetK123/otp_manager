@@ -31,6 +31,10 @@ class SettingsStore(context: Context) {
         prefs.edit().putInt("total_otps_copied", current + 1).apply()
     }
 
+    fun resetOtpsCopied() {
+        prefs.edit().putInt("total_otps_copied", 0).apply()
+    }
+
     fun isAutoCopyOtp(): Boolean = prefs.getBoolean("auto_copy_otp", true)
     fun isAutoCleanExpiredOtp(): Boolean = prefs.getBoolean("auto_clean_expired_otp", true)
     fun isAutoCleanPromo(): Boolean = prefs.getBoolean("auto_clean_promo", true)
