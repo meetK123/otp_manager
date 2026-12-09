@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/app_rule.dart';
@@ -64,6 +63,7 @@ class _AppRulesPageState extends State<AppRulesPage> {
                       itemBuilder: (context, index) {
                         final app = apps[index];
                         return _AppRuleTile(
+                          key: ValueKey(app.packageName),
                           app: app,
                           onChanged: (rule) => widget.controller.setAppRule(
                             app.packageName,
@@ -79,7 +79,7 @@ class _AppRulesPageState extends State<AppRulesPage> {
 }
 
 class _AppRuleTile extends StatelessWidget {
-  const _AppRuleTile({required this.app, required this.onChanged});
+  const _AppRuleTile({super.key, required this.app, required this.onChanged});
 
   final InstalledAppInfo app;
   final ValueChanged<AppRuleMode> onChanged;
@@ -100,10 +100,11 @@ class _AppRuleTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: bytes != null && bytes.isNotEmpty
                       ? Image.memory(
-                          Uint8List.fromList(bytes),
+                          bytes,
                           width: 36,
                           height: 36,
                           fit: BoxFit.cover,
+                          gaplessPlayback: true,
                         )
                       : const Icon(Icons.apps_rounded, size: 36),
                 ),

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 enum AppRuleMode {
   normal,
   digest,
@@ -33,7 +35,7 @@ class InstalledAppInfo {
   final String packageName;
   final String appName;
   final AppRuleMode rule;
-  final List<int>? iconBytes;
+  final Uint8List? iconBytes;
 
   InstalledAppInfo copyWith({AppRuleMode? rule}) {
     return InstalledAppInfo(
@@ -46,11 +48,17 @@ class InstalledAppInfo {
 
   factory InstalledAppInfo.fromMap(Map<dynamic, dynamic> map) {
     final rawIcon = map['iconBytes'];
+    Uint8List? bytes;
+    if (rawIcon is Uint8List) {
+      bytes = rawIcon;
+    } else if (rawIcon is List<int>) {
+      bytes = Uint8List.fromList(rawIcon);
+    }
     return InstalledAppInfo(
       packageName: (map['packageName'] as String?) ?? '',
       appName: (map['appName'] as String?) ?? 'Unknown',
       rule: AppRuleMode.fromString((map['rule'] as String?) ?? 'normal'),
-      iconBytes: rawIcon is List<int> ? rawIcon : null,
+      iconBytes: bytes,
     );
   }
 }

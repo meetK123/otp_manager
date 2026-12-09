@@ -70,13 +70,11 @@ class DigestController extends ChangeNotifier {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       _now = DateTime.now();
-      final hasExpired = _items.any((i) =>
-          i.category == NotificationCategory.otp &&
-          !i.isCleaned &&
-          i.isExpiredAt(_now));
-      if (_settings.autoCleanExpiredOtp && hasExpired) {
+      final activeOtps = _items.where((i) =>
+          i.category == NotificationCategory.otp && !i.isCleaned && i.expiresAt != null);
+      if (_settings.autoCleanExpiredOtp && activeOtps.any((i) => i.isExpiredAt(_now))) {
         cleanExpiredOtps();
-      } else {
+      } else if (activeOtps.isNotEmpty) {
         notifyListeners();
       }
     });
